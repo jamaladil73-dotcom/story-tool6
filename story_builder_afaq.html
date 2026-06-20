@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Story Builder — آفاق</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:Cairo,sans-serif; background:#f5f5f5; color:#111; direction:rtl; min-height:100vh; }
+  .app { max-width:500px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; font-weight:900; text-align:center; margin-bottom:16px; color:#E8732C; }
+  .preview-box { width:100%; aspect-ratio:9/16; border-radius:16px; overflow:hidden;
+    border:2px solid #f0d8c5; margin-bottom:16px; background:#fff;
+    box-shadow:0 4px 24px rgba(232,115,44,0.15); }
+  canvas { width:100%; height:100%; display:block; }
+  .card { background:#fff; border:1px solid #eee; border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 1px 6px rgba(0,0,0,0.05); }
+  .card-title { font-size:12px; color:#E8732C; margin-bottom:12px; font-weight:700; letter-spacing:1px; }
+  .upload-btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%;
+    padding:14px; border-radius:12px; border:2px dashed #E8732C; background:rgba(232,115,44,0.05);
+    color:#E8732C; font-size:15px; font-weight:700; font-family:Cairo,sans-serif; cursor:pointer; }
+  .upload-btn:active { background:rgba(232,115,44,0.12); }
+  .upload-btn.uploaded { border-color:#4A4A4A; background:rgba(74,74,74,0.06); color:#4A4A4A; }
+  .field { margin-bottom:10px; }
+  .field label { font-size:12px; color:#999; display:block; margin-bottom:5px; }
+  .field input { width:100%; padding:11px 13px; background:#fafafa; border:1px solid #eee;
+    border-radius:10px; color:#111; font-family:Cairo,sans-serif; font-size:14px; outline:none; }
+  .field input:focus { border-color:#E8732C; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .save-btn { width:100%; padding:15px; border-radius:14px; border:none;
+    background:linear-gradient(135deg,#E8732C,#ff9a4d); color:#fff;
+    font-size:16px; font-weight:900; font-family:Cairo,sans-serif; cursor:pointer;
+    box-shadow:0 4px 20px rgba(232,115,44,0.35); }
+  .save-btn:active { transform:scale(0.98); }
+  .save-btn:disabled { opacity:0.6; }
+  .status { text-align:center; font-size:13px; color:#E8732C; margin-top:8px; min-height:20px; font-weight:700; }
+  .ios-hint { background:#fff5ee; border:1px solid #f0d8c5; border-radius:12px; padding:12px;
+    font-size:12px; color:#E8732C; line-height:1.6; margin-top:8px; display:none; }
+  .ios-hint.show { display:block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🎯 آفاق — Story Builder</h1>
+  <div class="preview-box" id="preview-box">
+    <canvas id="story-canvas"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-title">📷 صورة المنتج</div>
+    <input type="file" accept="image/*" id="img-input" style="display:none;" onchange="handleImage(event)">
+    <button class="upload-btn" id="upload-btn" type="button" onclick="document.getElementById('img-input').click()">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span id="file-label">اضغط لاختيار صورة</span>
+    </button>
+  </div>
+  <div class="card">
+    <div class="card-title">📦 المنتج</div>
+    <div class="field"><label>اسم المنتج</label><input type="text" id="prod-name" value="سماعة بلوتوث" oninput="update()" dir="rtl"></div>
+    <div class="field"><label>الوصف</label><input type="text" id="prod-sub" value="جودة صوت عالية مع عزل ممتاز للضوضاء" oninput="update()" dir="rtl"></div>
+    <div class="grid2">
+      <div class="field"><label>السعر</label><input type="text" id="prod-price" value="45,000" oninput="update()" dir="ltr"></div>
+      <div class="field"><label>العملة</label><input type="text" id="prod-currency" value="دينار عراقي" oninput="update()" dir="rtl"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">✅ المواصفات (3 حبات)</div>
+    <div class="field"><input type="text" id="feat1" value="بلوتوث 5.3" oninput="update()" dir="rtl"></div>
+    <div class="field"><input type="text" id="feat2" value="بطارية 30 ساعة" oninput="update()" dir="rtl"></div>
+    <div class="field"><input type="text" id="feat3" value="مقاوم للماء" oninput="update()" dir="rtl"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📍 التواصل</div>
+    <div class="field"><label>رقم الهاتف</label><input type="text" id="phone-num" value="07833771130" oninput="update()" dir="ltr"></div>
+    <div class="field"><label>العنوان</label><input type="text" id="address" value="العامرية - شارع العسل" oninput="update()" dir="rtl"></div>
+  </div>
+  <button class="save-btn" id="btn-dl" onclick="downloadPNG()">⬇️ حفظ الستوري</button>
+  <div class="status" id="status-msg"></div>
+  <div class="ios-hint" id="ios-hint">📱 <strong>للحفظ على آيفون:</strong><br>اضغط مطولاً على الصورة ← Save to Photos</div>
+</div>
+
+<script>
+const W=1080, H=1920;
+let currentImg=null;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+
+function handleImage(e){
+  const file=e.target.files[0]; if(!file)return;
+  document.getElementById('upload-btn').classList.add('uploaded');
+  document.getElementById('file-label').textContent='✅ '+file.name;
+  const reader=new FileReader();
+  reader.onload=ev=>{ const img=new Image(); img.onload=()=>{currentImg=img;update();}; img.src=ev.target.result; };
+  reader.readAsDataURL(file);
+}
+
+function getVals(){
+  return {
+    name: document.getElementById('prod-name').value,
+    sub: document.getElementById('prod-sub').value,
+    price: document.getElementById('prod-price').value,
+    currency: document.getElementById('prod-currency').value,
+    phone: document.getElementById('phone-num').value,
+    address: document.getElementById('address').value,
+    f1: document.getElementById('feat1').value,
+    f2: document.getElementById('feat2').value,
+    f3: document.getElementById('feat3').value,
+  };
+}
+
+function rrPath(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function rr(ctx,x,y,w,h,r,fill){rrPath(ctx,x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();}
+
+// Draw Afaq logo: orange ring + gray ring + orange dot + swoosh
+function drawLogo(ctx,cx,cy,scale,s,c1,c2){
+  ctx.save();
+  ctx.translate(cx*s,cy*s);
+  ctx.scale(scale*s,scale*s);
+
+  // Outer orange ring
+  ctx.beginPath();
+  ctx.arc(0,0,55,0,Math.PI*2);
+  ctx.strokeStyle=c1; ctx.lineWidth=7;
+  ctx.stroke();
+
+  // Gray ring
+  ctx.beginPath();
+  ctx.arc(0,0,38,0,Math.PI*2);
+  ctx.strokeStyle=c2; ctx.lineWidth=16;
+  ctx.stroke();
+
+  // Orange center dot
+  ctx.beginPath();
+  ctx.arc(0,0,18,0,Math.PI*2);
+  ctx.fillStyle=c1;
+  ctx.fill();
+
+  // Swoosh tail (gray curved shape)
+  ctx.fillStyle=c2;
+  ctx.beginPath();
+  ctx.moveTo(10,4);
+  ctx.bezierCurveTo(28,14, 38,32, 34,56);
+  ctx.bezierCurveTo(32,64, 22,68, 14,62);
+  ctx.bezierCurveTo(18,42, 14,20, 4,8);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawStory(ctx,v,s,img){
+  const OR='#E8732C', GR='#4A4A4A', WH='#ffffff', BK='#1a1a1a';
+
+  // ── BACKGROUND ──
+  ctx.fillStyle=WH; ctx.fillRect(0,0,W*s,H*s);
+
+  // Subtle orange glow
+  const g=ctx.createRadialGradient(W*s,0,0,W*s,0,550*s);
+  g.addColorStop(0,'rgba(232,115,44,0.06)'); g.addColorStop(1,'transparent');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W*s,H*s);
+
+  const TOP=90*s;
+
+  // ── BRAND NAME centered (no logo) ──
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillStyle=GR; ctx.font=`900 ${64*s}px Cairo,Arial`;
+  ctx.fillText('آفاق', W*s/2, TOP);
+
+  // ── PRODUCT NAME ──
+  const nameY=TOP+130*s;
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillStyle=BK; ctx.font=`900 ${58*s}px Cairo,Arial`;
+  ctx.fillText(v.name, W*s/2, nameY);
+
+  ctx.fillStyle='#666'; ctx.font=`400 ${30*s}px Cairo,Arial`;
+  ctx.fillText(v.sub, W*s/2, nameY+76*s);
+
+  // ── PRODUCT IMAGE ──
+  const imgX=80*s, imgY=nameY+150*s, imgW=(W-160)*s, imgH=680*s, imgR=28*s;
+
+  ctx.shadowColor='rgba(0,0,0,0.1)'; ctx.shadowBlur=30*s; ctx.shadowOffsetY=10*s;
+  rr(ctx,imgX,imgY,imgW,imgH,imgR,'#f9f9f9');
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+
+  if(img){
+    ctx.save();
+    rrPath(ctx,imgX,imgY,imgW,imgH,imgR); ctx.clip();
+    const ar=img.width/img.height, car=imgW/imgH;
+    let dx,dy,dw,dh;
+    if(ar>car){dh=imgH;dw=dh*ar;dx=imgX-(dw-imgW)/2;dy=imgY;}
+    else{dw=imgW;dh=dw/ar;dx=imgX;dy=imgY-(dh-imgH)/2;}
+    ctx.drawImage(img,dx,dy,dw,dh);
+    ctx.restore();
+  } else {
+    ctx.fillStyle='#ccc'; ctx.font=`400 ${28*s}px Cairo,Arial`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('اضغط لاختيار صورة المنتج', W*s/2, imgY+imgH/2);
+  }
+
+  ctx.strokeStyle='rgba(232,115,44,0.2)'; ctx.lineWidth=2*s;
+  rrPath(ctx,imgX,imgY,imgW,imgH,imgR); ctx.stroke();
+
+  // ── SPEC PILLS ──
+  const feats=[v.f1,v.f2,v.f3].filter(Boolean);
+  ctx.font=`700 ${24*s}px Cairo,Arial`;
+  const ph=54*s, pp=28*s, pg=14*s;
+  const pws=feats.map(f=>ctx.measureText(f).width+pp*2);
+  const tw=pws.reduce((a,b)=>a+b,0)+pg*(feats.length-1);
+  let px=(W*s-tw)/2;
+  const pillY=imgY+imgH+32*s;
+  feats.forEach((f,i)=>{
+    rr(ctx,px,pillY,pws[i],ph,ph/2,'rgba(232,115,44,0.08)');
+    ctx.strokeStyle=OR; ctx.lineWidth=1.5*s;
+    rrPath(ctx,px,pillY,pws[i],ph,ph/2); ctx.stroke();
+    ctx.fillStyle=OR; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(f, px+pws[i]/2, pillY+ph/2);
+    px+=pws[i]+pg;
+  });
+
+  // ── PRICE CARD ──
+  const pY=pillY+ph+34*s;
+  const pG=ctx.createLinearGradient(60*s,pY,(W-60)*s,pY);
+  pG.addColorStop(0,GR); pG.addColorStop(1,OR);
+  ctx.shadowColor='rgba(232,115,44,0.25)'; ctx.shadowBlur=22*s;
+  rr(ctx,60*s,pY,(W-120)*s,210*s,26*s,pG);
+  ctx.shadowBlur=0;
+
+  ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.font=`400 ${26*s}px Cairo,Arial`;
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillText('السعر الحصري',W*s/2,pY+22*s);
+  ctx.fillStyle=WH; ctx.font=`900 ${84*s}px Cairo,Arial`;
+  ctx.fillText(v.price,W*s/2,pY+56*s);
+  ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.font=`700 ${28*s}px Cairo,Arial`;
+  ctx.fillText(v.currency,W*s/2,pY+154*s);
+
+  // ── CTA ──
+  const ctaY=pY+248*s;
+  rr(ctx,80*s,ctaY,(W-160)*s,86*s,43*s,BK);
+  ctx.fillStyle=WH; ctx.font=`900 ${30*s}px Cairo,Arial`;
+  ctx.textBaseline='middle';
+  ctx.fillText('📲 تواصل معنا الآن',W*s/2,ctaY+43*s);
+
+  // ── BOTTOM BAR ──
+  const botY=ctaY+126*s;
+  const botG=ctx.createLinearGradient(0,botY,W*s,botY);
+  botG.addColorStop(0,GR); botG.addColorStop(1,OR);
+  rr(ctx,40*s,botY,(W-80)*s,90*s,20*s,'rgba(74,74,74,0.06)');
+  ctx.strokeStyle='rgba(232,115,44,0.3)'; ctx.lineWidth=1.5*s;
+  rrPath(ctx,40*s,botY,(W-80)*s,90*s,20*s); ctx.stroke();
+
+  ctx.fillStyle=GR; ctx.font=`700 ${24*s}px Cairo,Arial`;
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillText(v.address, W*s/2, botY+16*s);
+
+  ctx.fillStyle=OR; ctx.font=`700 ${26*s}px Arial`;
+  ctx.direction='ltr';
+  ctx.fillText(v.phone, W*s/2, botY+50*s);
+  ctx.direction='rtl';
+}
+
+function update(){
+  const box=document.getElementById('preview-box');
+  const canvas=document.getElementById('story-canvas');
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const dw=box.clientWidth, dh=box.clientHeight;
+  canvas.width=dw*dpr; canvas.height=dh*dpr;
+  canvas.style.width=dw+'px'; canvas.style.height=dh+'px';
+  drawStory(canvas.getContext('2d'),getVals(),(dw*dpr)/W,currentImg);
+}
+
+function downloadPNG(){
+  const btn=document.getElementById('btn-dl'), msg=document.getElementById('status-msg'), hint=document.getElementById('ios-hint');
+  btn.textContent='⏳ جاري التصدير...'; btn.disabled=true;
+  const off=document.createElement('canvas'); off.width=W; off.height=H;
+  drawStory(off.getContext('2d'),getVals(),1,currentImg);
+  setTimeout(()=>{
+    const dataUrl=off.toDataURL('image/png');
+    if(isIOS){
+      const win=window.open();
+      win.document.write('<html><body style="margin:0;background:#000"><img src="'+dataUrl+'" style="width:100%;display:block"><p style="font-family:sans-serif;text-align:center;padding:16px;color:#E8732C;font-size:15px">اضغط مطولاً على الصورة ← Save to Photos 📱</p></body></html>');
+      win.document.close(); hint.classList.add('show');
+    } else {
+      const a=document.createElement('a'); a.download='story_afaq.png'; a.href=dataUrl; a.click();
+    }
+    btn.textContent='⬇️ حفظ الستوري'; btn.disabled=false;
+    msg.textContent='✅ تم!'; setTimeout(()=>{msg.textContent='';hint.classList.remove('show');},6000);
+  },300);
+}
+
+window.addEventListener('resize',update);
+window.addEventListener('load',()=>setTimeout(update,300));
+</script>
+</body>
+</html>
